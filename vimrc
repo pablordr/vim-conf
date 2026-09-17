@@ -5,6 +5,7 @@ set hidden
 set clipboard=unnamed
 set nobackup
 set nowritebackup
+set noswapfile
 set noerrorbells
 set visualbell
 set t_vb=
