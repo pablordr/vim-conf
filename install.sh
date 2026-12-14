@@ -1,30 +1,38 @@
 #!/usr/bin/env bash
-# Link this repository's vimrc into the user's home directory.
+# Link the Vim configuration and its Org filetype extension.
 set -euo pipefail
 
 repo="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-src="$repo/vimrc"
-dest="$HOME/.vimrc"
+plugins="$HOME/.vim/after/ftplugin"
 
-if [[ ! -f "$src" ]]; then
-  echo "Missing vimrc beside install.sh" >&2
-  exit 1
-fi
-
-if [[ -L "$dest" ]]; then
-  if [[ "$dest" -ef "$src" ]]; then
-    echo "ok      $dest"
-    exit 0
+for file in vimrc org.vim; do
+  if [[ ! -f "$repo/$file" ]]; then
+    echo "Missing $file beside install.sh" >&2
+    exit 1
   fi
-  rm "$dest"
-elif [[ -e "$dest" ]]; then
-  backup="$dest.bak.$(date +%Y%m%d%H%M%S)"
-  while [[ -e "$backup" || -L "$backup" ]]; do
-    backup="$backup.bak"
-  done
-  mv "$dest" "$backup"
-  echo "backup  $dest -> $backup"
-fi
+done
 
-ln -s "$src" "$dest"
-echo "link    $dest -> $src"
+link_file() {
+  local src="$1" dest="$2" backup
+  if [[ -L "$dest" ]]; then
+    if [[ "$dest" -ef "$src" ]]; then
+      echo "ok      $dest"
+      return
+    fi
+    rm "$dest"
+  elif [[ -e "$dest" ]]; then
+    backup="$dest.bak.$(date +%Y%m%d%H%M%S)"
+    while [[ -e "$backup" || -L "$backup" ]]; do
+      backup="$backup.bak"
+    done
+    mv "$dest" "$backup"
+    echo "backup  $dest -> $backup"
+  fi
+
+  ln -s "$src" "$dest"
+  echo "link    $dest -> $src"
+}
+
+mkdir -p "$plugins"
+link_file "$repo/vimrc" "$HOME/.vimrc"
+link_file "$repo/org.vim" "$plugins/org.vim"
